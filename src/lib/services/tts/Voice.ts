@@ -1,7 +1,12 @@
+import type {TtsModelId} from "#lib/services/tts/models.ts";
+
+export type VoiceGender = "female" | "male";
+
 export interface Voice {
     name: string;
-    gender: string;
-    language: string;
-    localService: boolean;
+    code: string;
+    gender: VoiceGender;
+    languageCode: string;
+    model: TtsModelId;
     default: boolean;
 }

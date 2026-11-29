@@ -1,7 +1,9 @@
 import type { TtsAudioModel } from './ttsAudioModel';
 import { pipeline } from '@huggingface/transformers';
+import type {VoiceCode} from "#lib/services/tts/voices.ts";
+import VoiceController from "#lib/services/tts/VoiceController.ts";
 
-export class XenovaAudioModel implements TtsAudioModel {
+export class SpeechT5AudioModel implements TtsAudioModel<'speech-t5'> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private synthesizer: any = null;
 
@@ -14,7 +16,7 @@ export class XenovaAudioModel implements TtsAudioModel {
         this.synthesizer = await pipeline('text-to-speech', 'Xenova/speecht5_tts', {dtype: 'fp16', device: 'webgpu'});
     }
 
-    async generate(text: string): Promise<{ audio: Float32Array; sampling_rate: number }> {
+    async generate(text: string, voiceCode: VoiceCode): Promise<{ audio: Float32Array; sampling_rate: number }> {
         if (!this.synthesizer) {
             throw new Error('Synthesizer not loaded. Call load() first.');
         }
@@ -22,7 +24,7 @@ export class XenovaAudioModel implements TtsAudioModel {
         try {
             console.log('Generating audio for:', text);
 
-            const speaker_embeddings = 'https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/speaker_embeddings.bin';
+            const speaker_embeddings = await VoiceController.resolveVoiceEmbedding(voiceCode)
 
             // Add timeout protection
             const timeoutPromise = new Promise<never>((_, reject) => {
