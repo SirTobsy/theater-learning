@@ -4,8 +4,6 @@
 	import { Slider } from '#lib/components/ui/slider/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
     import type {TTSSettings} from '#lib/services/tts/TtsService.js';
-    import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "#lib/components/ui/select/index.ts"
-    import {TTS_MODELS, isTtsModelId} from "#lib/services/tts/models.ts";
 
 	let {
 		settings,
@@ -152,30 +150,6 @@
 					</button>
 				</div>
 			</div>
-
-            <!-- Model Selection -->
-            <div class="space-y-3">
-                <Label class="text-base font-medium">TTS Model</Label>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <Select
-                    type="single"
-                    items={TTS_MODELS.map((model) => ({ value: model.id, label: model.name }))}
-                    value={settings.model}
-                    onValueChange={(modelId) => {
-                        if (isTtsModelId(modelId)) updateSetting('model', modelId);
-                    }}
-                    >
-                    <SelectTrigger>
-                        <SelectValue placeholder="Select Model" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {#each TTS_MODELS as model (model.id)}
-                            <SelectItem value={model.id} label={model.name} />
-                        {/each}
-                    </SelectContent>
-                    </Select>
-                </div>
-            </div>
 		</CardContent>
 	</Card>
 </div>

@@ -41,7 +41,13 @@
 		{:else if currentView === 'settings'}
 			<SettingsPanel {settings} onSettingsChange={(s) => (settings = s)} />
 		{:else if currentView === 'characters'}
-			<CharacterConfig {characters} {script} onCharactersChange={(c) => (characters = c)} />
+			<CharacterConfig
+				{characters}
+				{script}
+				{settings}
+				onCharactersChange={(c) => (characters = c)}
+				onSettingsChange={(s) => (settings = s)}
+			/>
 		{/if}
 	</main>
 </div>

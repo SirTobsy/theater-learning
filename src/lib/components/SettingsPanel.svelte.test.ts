@@ -35,28 +35,7 @@ describe('SettingsPanel volume', () => {
 	});
 });
 
-describe('SettingsPanel model selection', () => {
-	it('shows the currently selected model', () => {
-		render(SettingsPanel, { settings, onSettingsChange: vi.fn() });
-
-		expect(screen.getByRole('combobox')).toHaveTextContent('Kokoro');
-	});
-
-	it('reports the newly chosen model while keeping all other settings', async () => {
-		const user = userEvent.setup();
-		const onSettingsChange = vi.fn();
-		render(SettingsPanel, { settings, onSettingsChange });
-
-		// bits-ui opens on pointerdown with a mouse pointerType, which jsdom doesn't
-		// provide, so open the listbox via the keyboard. The floating wrapper stays
-		// visibility:hidden (no layout in jsdom), so options can't be found by role.
-		screen.getByRole('combobox').focus();
-		await user.keyboard('{ArrowDown}');
-		await user.click(await screen.findByText('SpeechT5'));
-
-		expect(onSettingsChange).toHaveBeenCalledWith({ ...settings, model: 'speech-t5' });
-	});
-
+describe('SettingsPanel presets', () => {
 	it.each([['Practice Mode'], ['Full Read'], ['Learning Mode']])(
 		'keeps the selected model when applying the %s preset',
 		async (preset) => {

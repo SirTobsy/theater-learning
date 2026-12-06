@@ -4,25 +4,31 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '#lib/components/ui/select/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
 	import UserIcon from '@lucide/svelte/icons/user';
 	import UsersIcon from '@lucide/svelte/icons/users';
 	import PlayIcon from '@lucide/svelte/icons/play';
-    import { voicesFor } from '#lib/services/tts/voices.js';
-	import { ttsService, type Character, type ScriptLine } from '#lib/services/tts/TtsService.js';
+    import { isVoiceCodeFor, voicesFor } from '#lib/services/tts/voices.js';
+	import { ttsService, type Character, type ScriptLine, type TTSSettings } from '#lib/services/tts/TtsService.js';
 	import { toast } from 'svelte-sonner';
-	import { DEFAULT_TTS_MODEL_ID } from '#lib/services/tts/models.js';
+	import { TTS_MODELS, isTtsModelId } from '#lib/services/tts/models.js';
 
 	let {
 		characters,
 		script,
-		onCharactersChange
+		settings,
+		onCharactersChange,
+		onSettingsChange
 	}: {
 		characters: Character[];
 		script: ScriptLine[];
+		settings: TTSSettings;
 		onCharactersChange: (characters: Character[]) => void;
+		onSettingsChange: (settings: TTSSettings) => void;
 	} = $props();
 
-    const voicesForModel = $derived(voicesFor(DEFAULT_TTS_MODEL_ID)); // TODO replace with selected Model
+	const modelItems = TTS_MODELS.map((model) => ({ value: model.id, label: model.name }));
+	const voicesForModel = $derived(voicesFor(settings.model));
 	// Bits UI needs the labels up front: SelectItems only mount once the dropdown opens
 	const voiceItems = $derived(voicesForModel.map((voice) => ({ value: voice.code, label: voice.name })));
 
@@ -61,6 +67,21 @@
 		onCharactersChange(updatedCharacters);
 	}
 
+	function changeModel(modelId: string) {
+		if (!isTtsModelId(modelId)) return;
+
+		// Voices belong to one model, so replace the ones the new model doesn't have
+		const voices = voicesFor(modelId);
+		onCharactersChange(
+			characters.map((c, index) =>
+				isVoiceCodeFor(modelId, c.voiceCode)
+					? c
+					: { ...c, voiceCode: voices[index % voices.length].code }
+			)
+		);
+		onSettingsChange({ ...settings, model: modelId });
+	}
+
 	async function previewVoice(characterId: string) {
 		const character = characters.find((c) => c.id === characterId);
 		if (!character) return;
@@ -69,8 +90,10 @@
 			previewingCharacter = characterId;
 			const sampleText = `Hello, I am ${character.name}. This is how I sound with this voice setting.`;
 
+			// The selected model may not be loaded yet; this is a no-op if it is
+			await ttsService.initialize(settings);
 			await ttsService.speak(sampleText, character, {
-				model: DEFAULT_TTS_MODEL_ID, //TODO: use selected Model
+				model: settings.model,
 				readOwnLines: true,
 				beepOnOwnLines: false,
 				pauseDuration: 1.0,
@@ -104,6 +127,23 @@
 		</CardHeader>
 
 		<CardContent class="space-y-6">
+			<!-- Model Selection -->
+			<div class="space-y-3">
+				<Label class="text-base font-medium">TTS Model</Label>
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+					<Select type="single" items={modelItems} value={settings.model} onValueChange={changeModel}>
+						<SelectTrigger>
+							<SelectValue placeholder="Select Model" />
+						</SelectTrigger>
+						<SelectContent>
+							{#each TTS_MODELS as model (model.id)}
+								<SelectItem value={model.id} label={model.name} />
+							{/each}
+						</SelectContent>
+					</Select>
+				</div>
+			</div>
+
 			<!-- User Roles Summary -->
 			{#if userCharacters.length > 0}
 				<div class="p-4 bg-accent/10 rounded-lg border border-accent/20">
@@ -150,8 +190,10 @@
 										type="single"
 										items={voiceItems}
 										value={character.voiceCode}
-										onValueChange={(voiceId: string) =>
-											updateCharacter(character.id, { voiceCode:voiceId })}
+										onValueChange={(voiceId: string) => {
+											if (isVoiceCodeFor(settings.model, voiceId))
+												updateCharacter(character.id, { voiceCode: voiceId });
+										}}
 									>
 										<SelectTrigger>
 											<SelectValue placeholder="Select voice" />
