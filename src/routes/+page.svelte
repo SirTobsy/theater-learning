@@ -14,6 +14,7 @@
         model: DEFAULT_TTS_MODEL_ID,
 		readOwnLines: false,
 		beepOnOwnLines: true,
+		readNarratorLines: true,
 		pauseDuration: 2.0,
 		volume: 0.8
 	});

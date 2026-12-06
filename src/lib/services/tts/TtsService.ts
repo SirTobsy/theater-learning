@@ -1,5 +1,6 @@
 import { TtsWorkerMessenger } from './TtsWorkerMessenger';
 import { AudioPlayer } from './AudioPlayer';
+import { createNarrator, NARRATOR_ID } from './narrator';
 import type {TtsModelId} from "#lib/services/tts/models.ts";
 import type {VoiceCode} from "#lib/services/tts/voices.ts";
 
@@ -12,6 +13,7 @@ export interface TTSSettings {
     model: TtsModelId;
     readOwnLines: boolean;
     beepOnOwnLines: boolean;
+    readNarratorLines: boolean;
     pauseDuration: number;
     volume: number;
 }
@@ -80,16 +82,24 @@ export class TtsService {
         const token = ++this.playToken;
         for (const line of lines) {
             if (token !== this.playToken) break;
-            if (line.type !== 'dialogue') continue;
+            if (line.type === 'scene-break') continue;
+
+            const isNarration = line.type === 'stage-direction';
+            if (isNarration && !settings.readNarratorLines) continue;
 
             console.log('process line: ',line.text)
-            const character = characters.find(c => c.id === line.characterId);
-            const isUserLine = character?.isUserCharacter || line.isUserLine;
+            // The narrator may not be configured yet, so fall back to a default one
+            const character = isNarration
+                ? characters.find(c => c.id === NARRATOR_ID) ?? createNarrator(settings.model)
+                : characters.find(c => c.id === line.characterId);
 
             if (!character) {
                 console.error(`Character not found for line: ${line.id}`);
                 continue;
             }
+
+            // The narrator is never the user's role
+            const isUserLine = !isNarration && (character.isUserCharacter || line.isUserLine);
 
             // Notify line start
             onLineStart?.(line.id);

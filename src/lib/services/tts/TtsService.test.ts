@@ -24,6 +24,7 @@ const settings: TTSSettings = {
 	model: 'kokoro',
 	readOwnLines: false,
 	beepOnOwnLines: true,
+	readNarratorLines: true,
 	pauseDuration: 0,
 	volume: 1
 };
@@ -60,10 +61,60 @@ describe('TtsService.processScript', () => {
 		expect(completed).toEqual(['l2', 'l3']);
 
 		// non-user line: read via TTS
-		expect(messenger.generate).toHaveBeenCalledWith('Hello.');
+		expect(messenger.generate).toHaveBeenCalledWith('Hello.', 'voice-1');
 		// user line: beeped, not read (readOwnLines is false)
 		expect(audioPlayer.beep).toHaveBeenCalledTimes(1);
-		expect(messenger.generate).not.toHaveBeenCalledWith('Hi there.');
+		expect(messenger.generate).not.toHaveBeenCalledWith('Hi there.', 'voice-2');
+	});
+});
+
+describe('TtsService.processScript narration', () => {
+	const lines: ScriptLine[] = [
+		{ id: 'd1', characterId: '', text: 'He sits.', type: 'stage-direction' }
+	];
+	const narrator: Character = {
+		id: 'narrator',
+		name: 'Narrator',
+		voiceCode: 'am_adam',
+		isUserCharacter: false
+	};
+
+	async function play(cast: Character[], overrides: Partial<TTSSettings> = {}) {
+		const messenger = createMessenger();
+		const audioPlayer = createAudioPlayer();
+		const onLineStart = vi.fn();
+		const service = new TtsService(messenger, audioPlayer);
+
+		await service.processScript(lines, cast, { ...settings, ...overrides }, onLineStart);
+
+		return { messenger, audioPlayer, onLineStart };
+	}
+
+	it('reads stage directions with the narrator voice', async () => {
+		const { messenger, onLineStart } = await play([narrator]);
+
+		expect(messenger.generate).toHaveBeenCalledWith('He sits.', 'am_adam');
+		expect(onLineStart).toHaveBeenCalledWith('d1');
+	});
+
+	it('uses the default voice when no narrator is configured yet', async () => {
+		const { messenger } = await play([]);
+
+		expect(messenger.generate).toHaveBeenCalledWith('He sits.', 'af_heart');
+	});
+
+	it('skips stage directions when narrator lines are disabled', async () => {
+		const { messenger, onLineStart } = await play([narrator], { readNarratorLines: false });
+
+		expect(messenger.generate).not.toHaveBeenCalled();
+		expect(onLineStart).not.toHaveBeenCalled();
+	});
+
+	it('never treats the narrator as the user role', async () => {
+		const { messenger, audioPlayer } = await play([{ ...narrator, isUserCharacter: true }]);
+
+		expect(audioPlayer.beep).not.toHaveBeenCalled();
+		expect(messenger.generate).toHaveBeenCalledWith('He sits.', 'am_adam');
 	});
 });
 

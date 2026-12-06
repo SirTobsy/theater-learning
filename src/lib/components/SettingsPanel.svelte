@@ -53,6 +53,18 @@
 						onCheckedChange={(checked: boolean) => updateSetting('beepOnOwnLines', checked)}
 					/>
 				</div>
+
+				<div class="flex items-center justify-between">
+					<div class="space-y-1">
+						<Label class="text-base font-medium">Read Narrator Lines</Label>
+						<p class="text-sm text-muted-foreground">Have the narrator read stage directions aloud</p>
+					</div>
+					<Switch
+						aria-label="Read Narrator Lines"
+						checked={settings.readNarratorLines}
+						onCheckedChange={(checked: boolean) => updateSetting('readNarratorLines', checked)}
+					/>
+				</div>
 			</div>
 
 			<!-- Playback Controls -->
@@ -108,6 +120,7 @@
 							    model: settings.model,
 								readOwnLines: false,
 								beepOnOwnLines: true,
+								readNarratorLines: settings.readNarratorLines,
 								pauseDuration: 2.0,
 								volume: 0.8
 							})}
@@ -124,6 +137,7 @@
                                 model: settings.model,
 								readOwnLines: true,
 								beepOnOwnLines: false,
+								readNarratorLines: settings.readNarratorLines,
 								pauseDuration: 1.5,
 								volume: 0.8
 							})}
@@ -140,6 +154,7 @@
 							    model: settings.model,
 								readOwnLines: true,
 								beepOnOwnLines: true,
+								readNarratorLines: settings.readNarratorLines,
 								pauseDuration: 3.0,
 								volume: 0.7
 							})}

@@ -21,6 +21,7 @@ const settings: TTSSettings = {
 	model: 'kokoro',
 	readOwnLines: false,
 	beepOnOwnLines: true,
+	readNarratorLines: true,
 	pauseDuration: 1,
 	volume: 0.8
 };

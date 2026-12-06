@@ -12,6 +12,7 @@
 	import { ttsService, type Character, type ScriptLine, type TTSSettings } from '#lib/services/tts/TtsService.js';
 	import { toast } from 'svelte-sonner';
 	import { TTS_MODELS, isTtsModelId } from '#lib/services/tts/models.js';
+	import { createNarrator, NARRATOR_ID } from '#lib/services/tts/narrator.js';
 
 	let {
 		characters,
@@ -36,10 +37,13 @@
 
 	// Extract unique characters from script
 	const scriptCharacters = $derived.by(() => {
-		const characterIds = new Set(
-			script.filter((line) => line.type === 'dialogue').map((line) => line.characterId)
-		);
-		return Array.from(characterIds);
+		const characterIds = script
+			.filter((line) => line.type === 'dialogue')
+			.map((line) => line.characterId);
+		if (script.some((line) => line.type === 'stage-direction')) {
+			characterIds.push(NARRATOR_ID);
+		}
+		return Array.from(new Set(characterIds));
 	});
 
 	// Ensure all script characters are in the characters array
@@ -49,12 +53,16 @@
 		);
 
 		if (missingCharacters.length > 0) {
-			const newCharacters = missingCharacters.map((charId, index) => ({
-				id: charId,
-				name: charId.replace(/[-_]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
-				voiceCode: voicesForModel[index % voicesForModel.length].code,
-				isUserCharacter: false
-			}));
+			const newCharacters = missingCharacters.map((charId, index) =>
+				charId === NARRATOR_ID
+					? createNarrator(settings.model)
+					: {
+							id: charId,
+							name: charId.replace(/[-_]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
+							voiceCode: voicesForModel[index % voicesForModel.length].code,
+							isUserCharacter: false
+						}
+			);
 
 			onCharactersChange([...characters, ...newCharacters]);
 		}
@@ -96,6 +104,7 @@
 				model: settings.model,
 				readOwnLines: true,
 				beepOnOwnLines: false,
+				readNarratorLines: true,
 				pauseDuration: 1.0,
 				volume: 0.8
 			});
@@ -109,9 +118,17 @@
 	}
 
 	function getCharacterLines(characterId: string): number {
-		return script.filter((line) => line.type === 'dialogue' && line.characterId === characterId)
-			.length;
+		return script.filter(
+			(line) =>
+				(line.type === 'dialogue' && line.characterId === characterId) ||
+				(line.type === 'stage-direction' && characterId === NARRATOR_ID)
+		).length;
 	}
+
+	// The narrator is listed first
+	const sortedCharacters = $derived(
+		[...characters].sort((a, b) => Number(b.id === NARRATOR_ID) - Number(a.id === NARRATOR_ID))
+	);
 
 	const userCharacters = $derived(characters.filter((c) => c.isUserCharacter));
 </script>
@@ -163,16 +180,21 @@
 
 			<!-- Character List -->
 			<div class="space-y-4">
-				{#each characters as character (character.id)}
+				{#each sortedCharacters as character (character.id)}
 					<Card class="p-4 bg-secondary/50">
 						<div class="flex items-center justify-between flex-wrap gap-4">
 							<div class="flex items-center space-x-4 min-w-0 flex-1">
 								<div class="flex items-center space-x-2">
-									<Checkbox
-										checked={character.isUserCharacter}
-										onCheckedChange={(checked: boolean) =>
-											updateCharacter(character.id, { isUserCharacter: !!checked })}
-									/>
+									{#if character.id === NARRATOR_ID}
+										<!-- Not selectable as a user role; keeps the names aligned -->
+										<div class="size-4 shrink-0" aria-hidden="true"></div>
+									{:else}
+										<Checkbox
+											checked={character.isUserCharacter}
+											onCheckedChange={(checked: boolean) =>
+												updateCharacter(character.id, { isUserCharacter: !!checked })}
+										/>
+									{/if}
 									<div class="min-w-0">
 										<h3 class="font-medium text-foreground truncate">
 											{character.name}

@@ -8,6 +8,7 @@ const settings: TTSSettings = {
 	model: 'kokoro',
 	readOwnLines: false,
 	beepOnOwnLines: true,
+	readNarratorLines: true,
 	pauseDuration: 2,
 	volume: 0.8
 };
@@ -35,21 +36,36 @@ describe('SettingsPanel volume', () => {
 	});
 });
 
+describe('SettingsPanel narrator', () => {
+	it('disables the narrator lines while keeping all other settings', async () => {
+		const user = userEvent.setup();
+		const onSettingsChange = vi.fn();
+		render(SettingsPanel, { settings, onSettingsChange });
+
+		await user.click(screen.getByRole('switch', { name: 'Read Narrator Lines' }));
+
+		expect(onSettingsChange).toHaveBeenCalledWith({ ...settings, readNarratorLines: false });
+	});
+});
+
 describe('SettingsPanel presets', () => {
 	it.each([['Practice Mode'], ['Full Read'], ['Learning Mode']])(
-		'keeps the selected model when applying the %s preset',
+		'keeps the selected model and narrator choice when applying the %s preset',
 		async (preset) => {
 			const user = userEvent.setup();
 			const onSettingsChange = vi.fn();
 			render(SettingsPanel, {
-				settings: { ...settings, model: 'speech-t5' },
+				settings: { ...settings, model: 'speech-t5', readNarratorLines: false },
 				onSettingsChange
 			});
 
 			await user.click(screen.getByText(preset));
 
 			expect(onSettingsChange).toHaveBeenCalledTimes(1);
-			expect(onSettingsChange.mock.calls[0][0]).toMatchObject({ model: 'speech-t5' });
+			expect(onSettingsChange.mock.calls[0][0]).toMatchObject({
+				model: 'speech-t5',
+				readNarratorLines: false
+			});
 		}
 	);
 });
