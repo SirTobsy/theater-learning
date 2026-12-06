@@ -8,6 +8,8 @@
 	import UserIcon from '@lucide/svelte/icons/user';
 	import UsersIcon from '@lucide/svelte/icons/users';
 	import PlayIcon from '@lucide/svelte/icons/play';
+	import MarsIcon from '@lucide/svelte/icons/mars';
+	import VenusIcon from '@lucide/svelte/icons/venus';
     import { isVoiceCodeFor, voicesFor } from '#lib/services/tts/voices.js';
 	import { ttsService, type Character, type ScriptLine, type TTSSettings } from '#lib/services/tts/TtsService.js';
 	import { toast } from 'svelte-sonner';
@@ -29,11 +31,16 @@
 	} = $props();
 
 	const modelItems = TTS_MODELS.map((model) => ({ value: model.id, label: model.name }));
-	const voicesForModel = $derived(voicesFor(settings.model));
+	// Favorites first; the sort is stable, so each group keeps its original order
+	const voicesForModel = $derived(sortedVoicesFor(settings.model));
 	// Bits UI needs the labels up front: SelectItems only mount once the dropdown opens
 	const voiceItems = $derived(voicesForModel.map((voice) => ({ value: voice.code, label: voice.name })));
 
 	let previewingCharacter = $state<string | null>(null);
+
+	function sortedVoicesFor(model: TTSSettings['model']) {
+		return voicesFor(model).sort((a, b) => Number(b.favorite) - Number(a.favorite));
+	}
 
 	// Extract unique characters from script
 	const scriptCharacters = $derived.by(() => {
@@ -79,15 +86,21 @@
 		if (!isTtsModelId(modelId)) return;
 
 		// Voices belong to one model, so replace the ones the new model doesn't have
-		const voices = voicesFor(modelId);
 		onCharactersChange(
 			characters.map((c, index) =>
 				isVoiceCodeFor(modelId, c.voiceCode)
 					? c
-					: { ...c, voiceCode: voices[index % voices.length].code }
+					: { ...c, voiceCode: assignedVoiceCode(modelId, c.id, index) }
 			)
 		);
 		onSettingsChange({ ...settings, model: modelId });
+	}
+
+	// The narrator has its own default; everyone else cycles through the voices
+	function assignedVoiceCode(model: TTSSettings['model'], characterId: string, index: number) {
+		if (characterId === NARRATOR_ID) return createNarrator(model).voiceCode;
+		const voices = sortedVoicesFor(model);
+		return voices[index % voices.length].code;
 	}
 
 	async function previewVoice(characterId: string) {
@@ -140,7 +153,7 @@
 				<UsersIcon class="w-6 h-6 mr-2" />
 				Character Configuration
 			</CardTitle>
-			<CardDescription>Assign voices to characters and select your roles</CardDescription>
+			<CardDescription>Assign voices to characters and select your own roles</CardDescription>
 		</CardHeader>
 
 		<CardContent class="space-y-6">
@@ -222,7 +235,13 @@
 										</SelectTrigger>
 										<SelectContent>
 											{#each voicesForModel as voice (voice.code)}
-												<SelectItem value={voice.code} label={voice.name} />
+												<SelectItem
+														value={voice.code}
+														label={voice.name}
+														icon={voice.gender === 'male' ? MarsIcon : VenusIcon}
+														iconLabel={voice.gender}
+														class={voice.favorite ? 'bg-accent/10 font-medium' : undefined}
+													/>
 											{/each}
 										</SelectContent>
 									</Select>
@@ -271,7 +290,7 @@
 						onclick={() => {
 							const updated = characters.map((c, index) => ({
 								...c,
-								voiceCode: voicesForModel[index % voicesForModel.length].code
+								voiceCode: assignedVoiceCode(settings.model, c.id, index)
 							}));
 							onCharactersChange(updated);
 						}}

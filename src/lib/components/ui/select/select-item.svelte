@@ -2,8 +2,19 @@
 	import { Select as SelectPrimitive } from 'bits-ui';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import { cn } from '#lib/services/utils.js';
+	import type { Component } from 'svelte';
 
-	let { class: className, value, label, ...restProps }: SelectPrimitive.ItemProps = $props();
+	let {
+		class: className,
+		value,
+		label,
+		icon: Icon,
+		iconLabel,
+		...restProps
+	}: SelectPrimitive.ItemProps & {
+		icon?: Component<{ class?: string; 'aria-label'?: string }>;
+		iconLabel?: string;
+	} = $props();
 </script>
 
 <SelectPrimitive.Item
@@ -21,6 +32,9 @@
 				<CheckIcon class="size-4" />
 			{/if}
 		</span>
+		{#if Icon}
+			<Icon class="mr-2 size-4 shrink-0" aria-label={iconLabel} />
+		{/if}
 		{label ?? value}
 	{/snippet}
 </SelectPrimitive.Item>

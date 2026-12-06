@@ -9,4 +9,5 @@ export interface Voice {
     languageCode: string;
     model: TtsModelId;
     default: boolean;
+    favorite: boolean;
 }

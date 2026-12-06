@@ -132,8 +132,6 @@ export class TtsService {
     async readLine(line: ScriptLine, settings: TTSSettings, character: Character, token?: number): Promise<void> {
         // TODO split long lines into multiple lines. Sweet spot is at 100-200 tokens out of the ~500 possible https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
 
-        // TODO get character voice from character
-
         this.audioPlayer.setVolume(settings.volume);
         // Read line
         const out = await this.ttsWorkerMessenger.generate(line.text, character.voiceCode);

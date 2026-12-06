@@ -1,15 +1,20 @@
-import { voicesFor } from './voices';
+import { voicesFor, type VoiceCodeFor } from './voices';
 import type { TtsModelId } from './models';
 import type { Character } from './TtsService';
 
 // Stage directions carry no characterId; the narrator speaks them
 export const NARRATOR_ID = 'narrator';
 
+// Models without an entry fall back to their first voice
+const NARRATOR_VOICES: { [M in TtsModelId]?: VoiceCodeFor<M> } = {
+    kokoro: 'am_michael'
+};
+
 export function createNarrator(model: TtsModelId): Character {
     return {
         id: NARRATOR_ID,
         name: 'Narrator',
-        voiceCode: voicesFor(model)[0].code,
+        voiceCode: NARRATOR_VOICES[model] ?? voicesFor(model)[0].code,
         isUserCharacter: false
     };
 }

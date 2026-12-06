@@ -97,10 +97,10 @@ describe('TtsService.processScript narration', () => {
 		expect(onLineStart).toHaveBeenCalledWith('d1');
 	});
 
-	it('uses the default voice when no narrator is configured yet', async () => {
+	it('uses the default narrator voice when no narrator is configured yet', async () => {
 		const { messenger } = await play([]);
 
-		expect(messenger.generate).toHaveBeenCalledWith('He sits.', 'af_heart');
+		expect(messenger.generate).toHaveBeenCalledWith('He sits.', 'am_michael');
 	});
 
 	it('skips stage directions when narrator lines are disabled', async () => {

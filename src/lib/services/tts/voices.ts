@@ -11,7 +11,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-us",
         model: "kokoro",
-        default: true
+        default: true,
+        favorite: true
     },
     {
         name: "Alloy",
@@ -19,7 +20,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Aoede",
@@ -27,7 +29,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Bella",
@@ -35,7 +38,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Jessica",
@@ -43,7 +47,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Kore",
@@ -51,7 +56,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Nicole",
@@ -59,7 +65,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Nova",
@@ -67,7 +74,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: true
     },
     {
         name: "River",
@@ -75,7 +83,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Sarah",
@@ -83,7 +92,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Sky",
@@ -91,7 +101,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: true
     },
     {
         name: "Adam",
@@ -99,7 +110,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: true
     },
     {
         name: "Echo",
@@ -107,7 +119,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Eric",
@@ -115,7 +128,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: true
     },
     {
         name: "Fenrir",
@@ -123,7 +137,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Liam",
@@ -131,7 +146,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Michael",
@@ -139,7 +155,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Onyx",
@@ -147,7 +164,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Puck",
@@ -155,7 +173,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Santa",
@@ -163,7 +182,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-us",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Alice",
@@ -171,7 +191,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-gb",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Emma",
@@ -179,7 +200,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-gb",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Isabella",
@@ -187,7 +209,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-gb",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Lily",
@@ -195,7 +218,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-gb",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Daniel",
@@ -203,7 +227,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-gb",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: true
     },
     {
         name: "Fable",
@@ -211,7 +236,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-gb",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "George",
@@ -219,7 +245,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-gb",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "Lewis",
@@ -227,7 +254,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-gb",
         model: "kokoro",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "BDL-a0009",
@@ -235,7 +263,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-us",
         model: "speech-t5",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "SLT-a0508",
@@ -243,7 +272,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-us",
         model: "speech-t5",
-        default: true
+        default: true,
+        favorite: false
     },
     {
         name: "RMS-b0353",
@@ -251,7 +281,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-us",
         model: "speech-t5",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "CLB-a0144",
@@ -259,7 +290,8 @@ export const VOICES = [
         gender: "female",
         languageCode: "en-us",
         model: "speech-t5",
-        default: false
+        default: false,
+        favorite: false
     },
     {
         name: "KSP-b0087",
@@ -267,7 +299,8 @@ export const VOICES = [
         gender: "male",
         languageCode: "en-in",
         model: "speech-t5",
-        default: false
+        default: false,
+        favorite: false
     }
 ] as const satisfies readonly Voice[];
 
