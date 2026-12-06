@@ -69,7 +69,7 @@
 			previewingCharacter = characterId;
 			const sampleText = `Hello, I am ${character.name}. This is how I sound with this voice setting.`;
 
-			await ttsService.speak(sampleText, {
+			await ttsService.speak(sampleText, character, {
 				model: DEFAULT_TTS_MODEL_ID, //TODO: use selected Model
 				readOwnLines: true,
 				beepOnOwnLines: false,

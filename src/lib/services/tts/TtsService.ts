@@ -19,7 +19,7 @@ export interface TTSSettings {
 export interface Character {
     id: string;
     name: string;
-    voiceCode: string;
+    voiceCode: VoiceCode;
     isUserCharacter: boolean;
 }
 
@@ -86,6 +86,11 @@ export class TtsService {
             const character = characters.find(c => c.id === line.characterId);
             const isUserLine = character?.isUserCharacter || line.isUserLine;
 
+            if (!character) {
+                console.error(`Character not found for line: ${line.id}`);
+                continue;
+            }
+
             // Notify line start
             onLineStart?.(line.id);
 
@@ -96,11 +101,11 @@ export class TtsService {
 
                 if (settings.readOwnLines) {
                     // Read user's line
-                    await this.readLine(line, settings, token);
+                    await this.readLine(line, settings, character, token);
                 }
             } else {
                 // Read another character's line
-                await this.readLine(line, settings, token);
+                await this.readLine(line, settings, character, token);
             }
 
             if (token !== this.playToken) break;
@@ -110,19 +115,18 @@ export class TtsService {
         }
     }
 
-    async speak(text: string, settings: TTSSettings): Promise<void> {
-        await this.readLine({ id: 'preview', characterId: '', text, type: 'dialogue' }, settings);
+    async speak(text: string, character: Character, settings: TTSSettings): Promise<void> {
+        await this.readLine({ id: 'preview', characterId: '', text, type: 'dialogue' }, settings, character);
     }
 
-    async readLine(line: ScriptLine, settings: TTSSettings, token?: number): Promise<void> {
+    async readLine(line: ScriptLine, settings: TTSSettings, character: Character, token?: number): Promise<void> {
         // TODO split long lines into multiple lines. Sweet spot is at 100-200 tokens out of the ~500 possible https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
 
         // TODO get character voice from character
-        const characterVoice = 'af_heart';
 
         this.audioPlayer.setVolume(settings.volume);
         // Read line
-        const out = await this.ttsWorkerMessenger.generate(line.text, characterVoice);
+        const out = await this.ttsWorkerMessenger.generate(line.text, character.voiceCode);
         await this.audioPlayer.playAudio(out.audio, out.sampling_rate);
         if (token !== undefined && token !== this.playToken) return;
         // waiting promise
