@@ -1,6 +1,7 @@
 import * as Comlink from 'comlink';
 import type { TtsWorkerApi } from './TtsWorker';
 import type {TtsModelId} from "#lib/services/tts/models.ts";
+import type {VoiceCode} from "#lib/services/tts/voices.ts";
 
 export class TtsWorkerMessenger {
     private readonly worker: Worker;
@@ -40,10 +41,10 @@ export class TtsWorkerMessenger {
         return true;
     }
 
-    async generate(text: string): Promise<{ audio: Float32Array; sampling_rate: number }> {
+    async generate(text: string, voiceCode: VoiceCode): Promise<{ audio: Float32Array; sampling_rate: number }> {
         const startTime = performance.now();
 
-        const audio = await this.withTimeout(this.api.generate(text), 90 * 1000, 'TTS generation timeout');
+        const audio = await this.withTimeout(this.api.generate(text, voiceCode), 90 * 1000, 'TTS generation timeout');
 
         const duration = performance.now() - startTime;
         console.log(`TTS generation took ${duration.toFixed(2)}ms`);

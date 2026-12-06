@@ -1,6 +1,7 @@
 import { TtsWorkerMessenger } from './TtsWorkerMessenger';
 import { AudioPlayer } from './AudioPlayer';
 import type {TtsModelId} from "#lib/services/tts/models.ts";
+import type {VoiceCode} from "#lib/services/tts/voices.ts";
 
 export interface Model {
     id: string;
@@ -18,7 +19,7 @@ export interface TTSSettings {
 export interface Character {
     id: string;
     name: string;
-    voiceId: string;
+    voiceCode: string;
     isUserCharacter: boolean;
 }
 
@@ -114,9 +115,14 @@ export class TtsService {
     }
 
     async readLine(line: ScriptLine, settings: TTSSettings, token?: number): Promise<void> {
+        // TODO split long lines into multiple lines. Sweet spot is at 100-200 tokens out of the ~500 possible https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
+
+        // TODO get character voice from character
+        const characterVoice = 'af_heart';
+
         this.audioPlayer.setVolume(settings.volume);
         // Read line
-        const out = await this.ttsWorkerMessenger.generate(line.text);
+        const out = await this.ttsWorkerMessenger.generate(line.text, characterVoice);
         await this.audioPlayer.playAudio(out.audio, out.sampling_rate);
         if (token !== undefined && token !== this.playToken) return;
         // waiting promise

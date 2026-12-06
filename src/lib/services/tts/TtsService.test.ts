@@ -29,8 +29,8 @@ const settings: TTSSettings = {
 };
 
 const characters: Character[] = [
-	{ id: 'john', name: 'John', voiceId: 'voice-1', isUserCharacter: false },
-	{ id: 'mary', name: 'Mary', voiceId: 'voice-2', isUserCharacter: true }
+	{ id: 'john', name: 'John', voiceCode: 'voice-1', isUserCharacter: false },
+	{ id: 'mary', name: 'Mary', voiceCode: 'voice-2', isUserCharacter: true }
 ];
 
 const script: ScriptLine[] = [

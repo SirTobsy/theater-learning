@@ -7,6 +7,7 @@
 	import UserIcon from '@lucide/svelte/icons/user';
 	import UsersIcon from '@lucide/svelte/icons/users';
 	import PlayIcon from '@lucide/svelte/icons/play';
+    import { voicesFor } from '#lib/services/tts/voices.js';
 	import { ttsService, type Character, type ScriptLine } from '#lib/services/tts/TtsService.js';
 	import { toast } from 'svelte-sonner';
 	import { DEFAULT_TTS_MODEL_ID } from '#lib/services/tts/models.js';
@@ -21,17 +22,9 @@
 		onCharactersChange: (characters: Character[]) => void;
 	} = $props();
 
-	// Available TTS voices (simplified for demo - in real app these would be dynamic)
-	const AVAILABLE_VOICES = [
-		{ id: 'voice-1', name: 'Natural Male', gender: 'male' },
-		{ id: 'voice-2', name: 'Natural Female', gender: 'female' },
-		{ id: 'voice-3', name: 'Dramatic Male', gender: 'male' },
-		{ id: 'voice-4', name: 'Dramatic Female', gender: 'female' },
-		{ id: 'voice-5', name: 'Elderly Male', gender: 'male' },
-		{ id: 'voice-6', name: 'Elderly Female', gender: 'female' },
-		{ id: 'voice-7', name: 'Youth Male', gender: 'male' },
-		{ id: 'voice-8', name: 'Youth Female', gender: 'female' }
-	];
+    const voicesForModel = $derived(voicesFor(DEFAULT_TTS_MODEL_ID)); // TODO replace with selected Model
+	// Bits UI needs the labels up front: SelectItems only mount once the dropdown opens
+	const voiceItems = $derived(voicesForModel.map((voice) => ({ value: voice.code, label: voice.name })));
 
 	let previewingCharacter = $state<string | null>(null);
 
@@ -53,7 +46,7 @@
 			const newCharacters = missingCharacters.map((charId, index) => ({
 				id: charId,
 				name: charId.replace(/[-_]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
-				voiceId: AVAILABLE_VOICES[index % AVAILABLE_VOICES.length].id,
+				voiceCode: voicesForModel[index % voicesForModel.length].code,
 				isUserCharacter: false
 			}));
 
@@ -77,7 +70,7 @@
 			const sampleText = `Hello, I am ${character.name}. This is how I sound with this voice setting.`;
 
 			await ttsService.speak(sampleText, {
-				model: DEFAULT_TTS_MODEL_ID,
+				model: DEFAULT_TTS_MODEL_ID, //TODO: use selected Model
 				readOwnLines: true,
 				beepOnOwnLines: false,
 				pauseDuration: 1.0,
@@ -155,16 +148,17 @@
 								<div class="min-w-[200px]">
 									<Select
 										type="single"
-										value={character.voiceId}
+										items={voiceItems}
+										value={character.voiceCode}
 										onValueChange={(voiceId: string) =>
-											updateCharacter(character.id, { voiceId })}
+											updateCharacter(character.id, { voiceCode:voiceId })}
 									>
 										<SelectTrigger>
 											<SelectValue placeholder="Select voice" />
 										</SelectTrigger>
 										<SelectContent>
-											{#each AVAILABLE_VOICES as voice (voice.id)}
-												<SelectItem value={voice.id} label={voice.name} />
+											{#each voicesForModel as voice (voice.code)}
+												<SelectItem value={voice.code} label={voice.name} />
 											{/each}
 										</SelectContent>
 									</Select>
@@ -213,7 +207,7 @@
 						onclick={() => {
 							const updated = characters.map((c, index) => ({
 								...c,
-								voiceId: AVAILABLE_VOICES[index % AVAILABLE_VOICES.length].id
+								voiceCode: voicesForModel[index % voicesForModel.length].code
 							}));
 							onCharactersChange(updated);
 						}}

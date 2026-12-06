@@ -25,7 +25,7 @@ const settings: TTSSettings = {
 	volume: 0.8
 };
 const characters: Character[] = [
-	{ id: 'john', name: 'John', voiceId: 'v1', isUserCharacter: false }
+	{ id: 'john', name: 'John', voiceCode: 'v1', isUserCharacter: false }
 ];
 const script: ScriptLine[] = [{ id: 'l1', characterId: 'john', text: 'Hello.', type: 'dialogue' }];
 
