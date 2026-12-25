@@ -7,7 +7,7 @@ const EMBEDDING_SIZE = 512;
 type EmbeddingModule = { default: readonly number[] };
 
 // One lazily imported module per voice, so only the voices that are actually used end up being downloaded.
-// Being a `Record`, a voice added to voices.ts without an embedding fails type checking.
+// Being a `Record`, a voice added to ../voices.ts without an embedding fails type checking.
 const EMBEDDINGS: Record<CMUArcticVoiceCode, () => Promise<EmbeddingModule>> = {
     "cmu-arctic/cmu_us_bdl_arctic-wav-arctic_a0009": () => import("./embeddings/bdl_a0009.ts"),
     "cmu-arctic/cmu_us_slt_arctic-wav-arctic_a0508": () => import("./embeddings/slt_a0508.ts"),

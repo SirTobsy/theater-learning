@@ -1,4 +1,4 @@
-import type { TtsAudioModel } from './ttsAudioModel';
+import type { TtsAudioModel } from '../ttsAudioModel.ts';
 import {
     AutoTokenizer,
     SpeechT5ForTextToSpeech,
@@ -7,7 +7,7 @@ import {
     type PreTrainedTokenizer
 } from '@huggingface/transformers';
 import type {VoiceCodeFor} from "#lib/services/tts/voices.ts";
-import CMUArcticVoiceResolver from "#lib/services/tts/cmuArctic/CMUArcticVoiceResolver.ts";
+import CMUArcticVoiceResolver from "#lib/services/tts/speech-t5/cmuArctic/CMUArcticVoiceResolver.ts";
 
 const MODEL_ID = 'Xenova/speecht5_tts';
 const VOCODER_ID = 'Xenova/speecht5_hifigan';

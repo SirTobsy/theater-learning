@@ -4,8 +4,8 @@ import type {TtsModelId} from "#lib/services/tts/models.ts";
 import {isVoiceCodeFor, type VoiceCode} from "#lib/services/tts/voices.ts";
 
 const factories: { [M in TtsModelId]: () => Promise<TtsAudioModel<M>> } = {
-    'kokoro': async () => new (await import('./KokoroAudioModel')).KokoroAudioModel(),
-    'speech-t5': async () => new (await import('./SpeechT5AudioModel.ts')).SpeechT5AudioModel(),
+    'kokoro': async () => new (await import('./kokoro/KokoroAudioModel.ts')).KokoroAudioModel(),
+    'speech-t5': async () => new (await import('./speech-t5/SpeechT5AudioModel.ts')).SpeechT5AudioModel(),
 };
 
 function guard<M extends TtsModelId>(id: M, model: TtsAudioModel<M>) {

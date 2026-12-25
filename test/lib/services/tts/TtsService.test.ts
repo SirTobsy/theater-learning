@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { TtsService, type Character, type ScriptLine, type TTSSettings } from './TtsService';
-import type { TtsWorkerMessenger } from './TtsWorkerMessenger';
-import type { AudioPlayer } from './AudioPlayer';
+import { TtsService, type Character, type ScriptLine, type TTSSettings } from '#lib/services/tts/TtsService.ts';
+import type { TtsWorkerMessenger } from '#lib/services/tts/TtsWorkerMessenger.ts';
+import type { AudioPlayer } from '#lib/services/tts/AudioPlayer.ts';
 
 function createMessenger(): TtsWorkerMessenger {
 	return {

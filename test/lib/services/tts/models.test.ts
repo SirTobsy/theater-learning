@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_TTS_MODEL_ID, TTS_MODELS, isTtsModelId } from './models';
+import { DEFAULT_TTS_MODEL_ID, TTS_MODELS, isTtsModelId } from '#lib/services/tts/models.ts';
 
 describe('TTS models', () => {
 	it('accepts every registered model id', () => {

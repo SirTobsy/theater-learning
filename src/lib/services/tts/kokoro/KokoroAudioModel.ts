@@ -1,4 +1,4 @@
-import type { TtsAudioModel } from './ttsAudioModel';
+import type { TtsAudioModel } from '../ttsAudioModel.ts';
 import { KokoroTTS } from 'kokoro-js';
 import type {VoiceCode, VoiceCodeFor} from "#lib/services/tts/voices.ts";
 import type {TtsModelId} from "#lib/services/tts/models.ts";
