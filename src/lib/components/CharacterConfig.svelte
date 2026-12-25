@@ -4,43 +4,54 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '#lib/components/ui/select/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
 	import UserIcon from '@lucide/svelte/icons/user';
 	import UsersIcon from '@lucide/svelte/icons/users';
 	import PlayIcon from '@lucide/svelte/icons/play';
-	import { ttsService, type Character, type ScriptLine } from '#lib/services/tts/TtsService.js';
+	import MarsIcon from '@lucide/svelte/icons/mars';
+	import VenusIcon from '@lucide/svelte/icons/venus';
+    import { isVoiceCodeFor, voicesFor } from '#lib/services/tts/voices/catalog.ts';
+	import { ttsService } from '#lib/services/tts/TtsService.ts';
+	import type { Character, ScriptLine, TtsSettings } from '#lib/services/tts/types.ts';
 	import { toast } from 'svelte-sonner';
-	import { DEFAULT_TTS_MODEL_ID } from '#lib/services/tts/models.js';
+	import { TTS_MODELS, isTtsModelId } from '#lib/services/tts/models/catalog.ts';
+	import { createNarrator, NARRATOR_ID } from '#lib/services/tts/narrator.ts';
 
 	let {
 		characters,
 		script,
-		onCharactersChange
+		settings,
+		onCharactersChange,
+		onSettingsChange
 	}: {
 		characters: Character[];
 		script: ScriptLine[];
+		settings: TtsSettings;
 		onCharactersChange: (characters: Character[]) => void;
+		onSettingsChange: (settings: TtsSettings) => void;
 	} = $props();
 
-	// Available TTS voices (simplified for demo - in real app these would be dynamic)
-	const AVAILABLE_VOICES = [
-		{ id: 'voice-1', name: 'Natural Male', gender: 'male' },
-		{ id: 'voice-2', name: 'Natural Female', gender: 'female' },
-		{ id: 'voice-3', name: 'Dramatic Male', gender: 'male' },
-		{ id: 'voice-4', name: 'Dramatic Female', gender: 'female' },
-		{ id: 'voice-5', name: 'Elderly Male', gender: 'male' },
-		{ id: 'voice-6', name: 'Elderly Female', gender: 'female' },
-		{ id: 'voice-7', name: 'Youth Male', gender: 'male' },
-		{ id: 'voice-8', name: 'Youth Female', gender: 'female' }
-	];
+	const modelItems = TTS_MODELS.map((model) => ({ value: model.id, label: model.name }));
+	// Favorites first; the sort is stable, so each group keeps its original order
+	const voicesForModel = $derived(sortedVoicesFor(settings.model));
+	// Bits UI needs the labels up front: SelectItems only mount once the dropdown opens
+	const voiceItems = $derived(voicesForModel.map((voice) => ({ value: voice.code, label: voice.name })));
 
 	let previewingCharacter = $state<string | null>(null);
 
+	function sortedVoicesFor(model: TtsSettings['model']) {
+		return voicesFor(model).sort((a, b) => Number(b.favorite) - Number(a.favorite));
+	}
+
 	// Extract unique characters from script
 	const scriptCharacters = $derived.by(() => {
-		const characterIds = new Set(
-			script.filter((line) => line.type === 'dialogue').map((line) => line.characterId)
-		);
-		return Array.from(characterIds);
+		const characterIds = script
+			.filter((line) => line.type === 'dialogue')
+			.map((line) => line.characterId);
+		if (script.some((line) => line.type === 'stage-direction')) {
+			characterIds.push(NARRATOR_ID);
+		}
+		return Array.from(new Set(characterIds));
 	});
 
 	// Ensure all script characters are in the characters array
@@ -50,12 +61,16 @@
 		);
 
 		if (missingCharacters.length > 0) {
-			const newCharacters = missingCharacters.map((charId, index) => ({
-				id: charId,
-				name: charId.replace(/[-_]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
-				voiceId: AVAILABLE_VOICES[index % AVAILABLE_VOICES.length].id,
-				isUserCharacter: false
-			}));
+			const newCharacters = missingCharacters.map((charId, index) =>
+				charId === NARRATOR_ID
+					? createNarrator(settings.model)
+					: {
+							id: charId,
+							name: charId.replace(/[-_]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
+							voiceCode: voicesForModel[index % voicesForModel.length].code,
+							isUserCharacter: false
+						}
+			);
 
 			onCharactersChange([...characters, ...newCharacters]);
 		}
@@ -68,6 +83,27 @@
 		onCharactersChange(updatedCharacters);
 	}
 
+	function changeModel(modelId: string) {
+		if (!isTtsModelId(modelId)) return;
+
+		// Voices belong to one model, so replace the ones the new model doesn't have
+		onCharactersChange(
+			characters.map((c, index) =>
+				isVoiceCodeFor(modelId, c.voiceCode)
+					? c
+					: { ...c, voiceCode: assignedVoiceCode(modelId, c.id, index) }
+			)
+		);
+		onSettingsChange({ ...settings, model: modelId });
+	}
+
+	// The narrator has its own default; everyone else cycles through the voices
+	function assignedVoiceCode(model: TtsSettings['model'], characterId: string, index: number) {
+		if (characterId === NARRATOR_ID) return createNarrator(model).voiceCode;
+		const voices = sortedVoicesFor(model);
+		return voices[index % voices.length].code;
+	}
+
 	async function previewVoice(characterId: string) {
 		const character = characters.find((c) => c.id === characterId);
 		if (!character) return;
@@ -76,10 +112,13 @@
 			previewingCharacter = characterId;
 			const sampleText = `Hello, I am ${character.name}. This is how I sound with this voice setting.`;
 
-			await ttsService.speak(sampleText, {
-				model: DEFAULT_TTS_MODEL_ID,
+			// The selected model may not be loaded yet; this is a no-op if it is
+			await ttsService.initialize(settings);
+			await ttsService.speak(sampleText, character, {
+				model: settings.model,
 				readOwnLines: true,
 				beepOnOwnLines: false,
+				readNarratorLines: true,
 				pauseDuration: 1.0,
 				volume: 0.8
 			});
@@ -93,9 +132,17 @@
 	}
 
 	function getCharacterLines(characterId: string): number {
-		return script.filter((line) => line.type === 'dialogue' && line.characterId === characterId)
-			.length;
+		return script.filter(
+			(line) =>
+				(line.type === 'dialogue' && line.characterId === characterId) ||
+				(line.type === 'stage-direction' && characterId === NARRATOR_ID)
+		).length;
 	}
+
+	// The narrator is listed first
+	const sortedCharacters = $derived(
+		[...characters].sort((a, b) => Number(b.id === NARRATOR_ID) - Number(a.id === NARRATOR_ID))
+	);
 
 	const userCharacters = $derived(characters.filter((c) => c.isUserCharacter));
 </script>
@@ -107,10 +154,27 @@
 				<UsersIcon class="w-6 h-6 mr-2" />
 				Character Configuration
 			</CardTitle>
-			<CardDescription>Assign voices to characters and select your roles</CardDescription>
+			<CardDescription>Assign voices to characters and select your own roles</CardDescription>
 		</CardHeader>
 
 		<CardContent class="space-y-6">
+			<!-- Model Selection -->
+			<div class="space-y-3">
+				<Label class="text-base font-medium">TTS Model</Label>
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+					<Select type="single" items={modelItems} value={settings.model} onValueChange={changeModel}>
+						<SelectTrigger>
+							<SelectValue placeholder="Select Model" />
+						</SelectTrigger>
+						<SelectContent>
+							{#each TTS_MODELS as model (model.id)}
+								<SelectItem value={model.id} label={model.name} />
+							{/each}
+						</SelectContent>
+					</Select>
+				</div>
+			</div>
+
 			<!-- User Roles Summary -->
 			{#if userCharacters.length > 0}
 				<div class="p-4 bg-accent/10 rounded-lg border border-accent/20">
@@ -130,16 +194,21 @@
 
 			<!-- Character List -->
 			<div class="space-y-4">
-				{#each characters as character (character.id)}
+				{#each sortedCharacters as character (character.id)}
 					<Card class="p-4 bg-secondary/50">
 						<div class="flex items-center justify-between flex-wrap gap-4">
 							<div class="flex items-center space-x-4 min-w-0 flex-1">
 								<div class="flex items-center space-x-2">
-									<Checkbox
-										checked={character.isUserCharacter}
-										onCheckedChange={(checked: boolean) =>
-											updateCharacter(character.id, { isUserCharacter: !!checked })}
-									/>
+									{#if character.id === NARRATOR_ID}
+										<!-- Not selectable as a user role; keeps the names aligned -->
+										<div class="size-4 shrink-0" aria-hidden="true"></div>
+									{:else}
+										<Checkbox
+											checked={character.isUserCharacter}
+											onCheckedChange={(checked: boolean) =>
+												updateCharacter(character.id, { isUserCharacter: !!checked })}
+										/>
+									{/if}
 									<div class="min-w-0">
 										<h3 class="font-medium text-foreground truncate">
 											{character.name}
@@ -155,16 +224,25 @@
 								<div class="min-w-[200px]">
 									<Select
 										type="single"
-										value={character.voiceId}
-										onValueChange={(voiceId: string) =>
-											updateCharacter(character.id, { voiceId })}
+										items={voiceItems}
+										value={character.voiceCode}
+										onValueChange={(voiceId: string) => {
+											if (isVoiceCodeFor(settings.model, voiceId))
+												updateCharacter(character.id, { voiceCode: voiceId });
+										}}
 									>
 										<SelectTrigger>
 											<SelectValue placeholder="Select voice" />
 										</SelectTrigger>
 										<SelectContent>
-											{#each AVAILABLE_VOICES as voice (voice.id)}
-												<SelectItem value={voice.id} label={voice.name} />
+											{#each voicesForModel as voice (voice.code)}
+												<SelectItem
+														value={voice.code}
+														label={voice.name}
+														icon={voice.gender === 'male' ? MarsIcon : VenusIcon}
+														iconLabel={voice.gender}
+														class={voice.favorite ? 'bg-accent/10 font-medium' : undefined}
+													/>
 											{/each}
 										</SelectContent>
 									</Select>
@@ -213,7 +291,7 @@
 						onclick={() => {
 							const updated = characters.map((c, index) => ({
 								...c,
-								voiceId: AVAILABLE_VOICES[index % AVAILABLE_VOICES.length].id
+								voiceCode: assignedVoiceCode(settings.model, c.id, index)
 							}));
 							onCharactersChange(updated);
 						}}

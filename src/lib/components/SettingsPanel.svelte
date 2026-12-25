@@ -3,16 +3,14 @@
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Slider } from '#lib/components/ui/slider/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
-    import type {TTSSettings} from '#lib/services/tts/TtsService.js';
-    import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "#lib/components/ui/select/index.ts"
-    import {TTS_MODELS, isTtsModelId} from "#lib/services/tts/models.ts";
+    import type { TtsSettings } from '#lib/services/tts/types.ts';
 
 	let {
 		settings,
 		onSettingsChange
-	}: { settings: TTSSettings; onSettingsChange: (settings: TTSSettings) => void } = $props();
+	}: { settings: TtsSettings; onSettingsChange: (settings: TtsSettings) => void } = $props();
 
-	function updateSetting<K extends keyof TTSSettings>(key: K, value: TTSSettings[K]) {
+	function updateSetting<K extends keyof TtsSettings>(key: K, value: TtsSettings[K]) {
 		onSettingsChange({
 			...settings,
 			[key]: value
@@ -53,6 +51,18 @@
 					<Switch
 						checked={settings.beepOnOwnLines}
 						onCheckedChange={(checked: boolean) => updateSetting('beepOnOwnLines', checked)}
+					/>
+				</div>
+
+				<div class="flex items-center justify-between">
+					<div class="space-y-1">
+						<Label class="text-base font-medium">Read Narrator Lines</Label>
+						<p class="text-sm text-muted-foreground">Have the narrator read stage directions aloud</p>
+					</div>
+					<Switch
+						aria-label="Read Narrator Lines"
+						checked={settings.readNarratorLines}
+						onCheckedChange={(checked: boolean) => updateSetting('readNarratorLines', checked)}
 					/>
 				</div>
 			</div>
@@ -110,6 +120,7 @@
 							    model: settings.model,
 								readOwnLines: false,
 								beepOnOwnLines: true,
+								readNarratorLines: settings.readNarratorLines,
 								pauseDuration: 2.0,
 								volume: 0.8
 							})}
@@ -126,6 +137,7 @@
                                 model: settings.model,
 								readOwnLines: true,
 								beepOnOwnLines: false,
+								readNarratorLines: settings.readNarratorLines,
 								pauseDuration: 1.5,
 								volume: 0.8
 							})}
@@ -142,6 +154,7 @@
 							    model: settings.model,
 								readOwnLines: true,
 								beepOnOwnLines: true,
+								readNarratorLines: settings.readNarratorLines,
 								pauseDuration: 3.0,
 								volume: 0.7
 							})}
@@ -152,30 +165,6 @@
 					</button>
 				</div>
 			</div>
-
-            <!-- Model Selection -->
-            <div class="space-y-3">
-                <Label class="text-base font-medium">TTS Model</Label>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <Select
-                    type="single"
-                    items={TTS_MODELS.map((model) => ({ value: model.id, label: model.name }))}
-                    value={settings.model}
-                    onValueChange={(modelId) => {
-                        if (isTtsModelId(modelId)) updateSetting('model', modelId);
-                    }}
-                    >
-                    <SelectTrigger>
-                        <SelectValue placeholder="Select Model" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {#each TTS_MODELS as model (model.id)}
-                            <SelectItem value={model.id} label={model.name} />
-                        {/each}
-                    </SelectContent>
-                    </Select>
-                </div>
-            </div>
 		</CardContent>
 	</Card>
 </div>

@@ -1,7 +1,8 @@
-import type { TtsAudioModel } from './ttsAudioModel';
+import type { TtsAudioModel } from '../TtsAudioModel.ts';
 import { KokoroTTS } from 'kokoro-js';
+import type {VoiceCodeFor} from "../../voices/catalog.ts";
 
-export class KokoroAudioModel implements TtsAudioModel {
+export class KokoroAudioModel implements TtsAudioModel<'kokoro'>{
     private synthesizer!: KokoroTTS;
 
     async load(): Promise<void> {
@@ -36,7 +37,7 @@ export class KokoroAudioModel implements TtsAudioModel {
 
     }
 
-    async generate(text: string): Promise<{ audio: Float32Array; sampling_rate: number }> {
+    async generate(text: string, voiceCode: VoiceCodeFor<'kokoro'>): Promise<{ audio: Float32Array; sampling_rate: number }> {
         if (!this.synthesizer) {
             throw new Error('Synthesizer not loaded. Call load() first.');
         }
@@ -53,7 +54,7 @@ export class KokoroAudioModel implements TtsAudioModel {
             });
 
             const synthesisPromise = this.synthesizer.generate(text, {
-                voice: "af_bella",
+                voice: voiceCode,
             });
 
             const result = await Promise.race([synthesisPromise, timeoutPromise]);

@@ -1,4 +1,4 @@
-import type { ScriptLine } from '#lib/services/tts/TtsService.js';
+import type { ScriptLine } from '#lib/services/tts/types.ts';
 
 export const sampleScript: ScriptLine[] = [
     {
@@ -115,13 +115,13 @@ export const sampleCharacters = [
     {
         id: 'mary',
         name: 'Mary Thompson',
-        voiceId: 'voice-2',
+        voiceCode: 'af_heart',
         isUserCharacter: false
     },
     {
         id: 'john',
         name: 'John Thompson',
-        voiceId: 'voice-1',
+        voiceCode: 'am_adam',
         isUserCharacter: false
     }
 ];

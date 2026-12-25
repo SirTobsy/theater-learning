@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AudioPlayer } from './AudioPlayer';
+import { AudioPlayer } from '#lib/services/tts/AudioPlayer.ts';
 
 function createAudioContextMock() {
 	const gainNode = { connect: vi.fn(), gain: { value: 1 } };

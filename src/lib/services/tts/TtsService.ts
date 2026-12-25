@@ -1,52 +1,26 @@
-import { TtsWorkerMessenger } from './TtsWorkerMessenger';
-import { AudioPlayer } from './AudioPlayer';
-import type {TtsModelId} from "#lib/services/tts/models.ts";
-
-export interface Model {
-    id: string;
-    name: string;
-}
-
-export interface TTSSettings {
-    model: TtsModelId;
-    readOwnLines: boolean;
-    beepOnOwnLines: boolean;
-    pauseDuration: number;
-    volume: number;
-}
-
-export interface Character {
-    id: string;
-    name: string;
-    voiceId: string;
-    isUserCharacter: boolean;
-}
-
-export interface ScriptLine {
-    id: string;
-    characterId: string;
-    text: string;
-    type: 'dialogue' | 'stage-direction' | 'scene-break';
-    isUserLine?: boolean;
-}
+import { TtsWorkerClient } from './worker/TtsWorkerClient.ts';
+import { AudioPlayer } from './AudioPlayer.ts';
+import { createNarrator, NARRATOR_ID } from './narrator.ts';
+import type {TtsModelId} from "./models/catalog.ts";
+import type { Character, ScriptLine, TtsSettings } from './types.ts';
 
 export class TtsService {
     private loadedModel: TtsModelId | null = null;
-    private ttsWorkerMessenger: TtsWorkerMessenger;
+    private ttsWorkerClient: TtsWorkerClient;
     private audioPlayer: AudioPlayer;
     private playToken = 0;
 
-    constructor(ttsWorker: TtsWorkerMessenger, audioPlayer: AudioPlayer) {
-        this.ttsWorkerMessenger = ttsWorker;
+    constructor(ttsWorker: TtsWorkerClient, audioPlayer: AudioPlayer) {
+        this.ttsWorkerClient = ttsWorker;
         this.audioPlayer = audioPlayer;
     }
 
-    async initialize(ttsSettings: TTSSettings): Promise<void> {
+    async initialize(ttsSettings: TtsSettings): Promise<void> {
         if (this.loadedModel == ttsSettings.model) return;
 
         try {
             console.log('load model')
-            if (await this.ttsWorkerMessenger.load(ttsSettings.model)) {
+            if (await this.ttsWorkerClient.load(ttsSettings.model)) {
                 this.loadedModel = ttsSettings.model;
             }
             // else?
@@ -72,18 +46,31 @@ export class TtsService {
     async processScript(
         lines: ScriptLine[],
         characters: Character[],
-        settings: TTSSettings,
+        settings: TtsSettings,
         onLineStart?: (lineId: string) => void,
         onLineComplete?: (lineId: string) => void
     ): Promise<void> {
         const token = ++this.playToken;
         for (const line of lines) {
             if (token !== this.playToken) break;
-            if (line.type !== 'dialogue') continue;
+            if (line.type === 'scene-break') continue;
+
+            const isNarration = line.type === 'stage-direction';
+            if (isNarration && !settings.readNarratorLines) continue;
 
             console.log('process line: ',line.text)
-            const character = characters.find(c => c.id === line.characterId);
-            const isUserLine = character?.isUserCharacter || line.isUserLine;
+            // The narrator may not be configured yet, so fall back to a default one
+            const character = isNarration
+                ? characters.find(c => c.id === NARRATOR_ID) ?? createNarrator(settings.model)
+                : characters.find(c => c.id === line.characterId);
+
+            if (!character) {
+                console.error(`Character not found for line: ${line.id}`);
+                continue;
+            }
+
+            // The narrator is never the user's role
+            const isUserLine = !isNarration && (character.isUserCharacter || line.isUserLine);
 
             // Notify line start
             onLineStart?.(line.id);
@@ -95,11 +82,11 @@ export class TtsService {
 
                 if (settings.readOwnLines) {
                     // Read user's line
-                    await this.readLine(line, settings, token);
+                    await this.readLine(line, settings, character, token);
                 }
             } else {
                 // Read another character's line
-                await this.readLine(line, settings, token);
+                await this.readLine(line, settings, character, token);
             }
 
             if (token !== this.playToken) break;
@@ -109,14 +96,16 @@ export class TtsService {
         }
     }
 
-    async speak(text: string, settings: TTSSettings): Promise<void> {
-        await this.readLine({ id: 'preview', characterId: '', text, type: 'dialogue' }, settings);
+    async speak(text: string, character: Character, settings: TtsSettings): Promise<void> {
+        await this.readLine({ id: 'preview', characterId: '', text, type: 'dialogue' }, settings, character);
     }
 
-    async readLine(line: ScriptLine, settings: TTSSettings, token?: number): Promise<void> {
+    async readLine(line: ScriptLine, settings: TtsSettings, character: Character, token?: number): Promise<void> {
+        // TODO split long lines into multiple lines. Sweet spot is at 100-200 tokens out of the ~500 possible https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
+
         this.audioPlayer.setVolume(settings.volume);
         // Read line
-        const out = await this.ttsWorkerMessenger.generate(line.text);
+        const out = await this.ttsWorkerClient.generate(line.text, character.voiceCode);
         await this.audioPlayer.playAudio(out.audio, out.sampling_rate);
         if (token !== undefined && token !== this.playToken) return;
         // waiting promise
@@ -124,4 +113,4 @@ export class TtsService {
     }
 }
 
-export const ttsService = new TtsService(new TtsWorkerMessenger(), new AudioPlayer());
+export const ttsService = new TtsService(new TtsWorkerClient(), new AudioPlayer());
