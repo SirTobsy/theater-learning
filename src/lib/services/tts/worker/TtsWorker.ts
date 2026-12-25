@@ -1,11 +1,11 @@
 import * as Comlink from 'comlink';
-import type {TtsAudioModel} from './ttsAudioModel';
-import type {TtsModelId} from "#lib/services/tts/models.ts";
-import {isVoiceCodeFor, type VoiceCode} from "#lib/services/tts/voices.ts";
+import type {TtsAudioModel} from '../models/TtsAudioModel.ts';
+import type {TtsModelId} from "../models/catalog.ts";
+import {isVoiceCodeFor, type VoiceCode} from "../voices/catalog.ts";
 
 const factories: { [M in TtsModelId]: () => Promise<TtsAudioModel<M>> } = {
-    'kokoro': async () => new (await import('./kokoro/KokoroAudioModel.ts')).KokoroAudioModel(),
-    'speech-t5': async () => new (await import('./speech-t5/SpeechT5AudioModel.ts')).SpeechT5AudioModel(),
+    'kokoro': async () => new (await import('../models/kokoro/KokoroAudioModel.ts')).KokoroAudioModel(),
+    'speech-t5': async () => new (await import('../models/speech-t5/SpeechT5AudioModel.ts')).SpeechT5AudioModel(),
 };
 
 function guard<M extends TtsModelId>(id: M, model: TtsAudioModel<M>) {

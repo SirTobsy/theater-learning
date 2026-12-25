@@ -1,6 +1,6 @@
-import { voicesFor, type VoiceCodeFor } from './voices';
-import type { TtsModelId } from './models';
-import type { Character } from './TtsService';
+import { voicesFor, type VoiceCodeFor } from './voices/catalog.ts';
+import type { TtsModelId } from './models/catalog.ts';
+import type { Character } from './types.ts';
 
 // Stage directions carry no characterId; the narrator speaks them
 export const NARRATOR_ID = 'narrator';

@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import SettingsPanel from './SettingsPanel.svelte';
-import type { TTSSettings } from '#lib/services/tts/TtsService.js';
+import type { TtsSettings } from '#lib/services/tts/types.ts';
 
-const settings: TTSSettings = {
+const settings: TtsSettings = {
 	model: 'kokoro',
 	readOwnLines: false,
 	beepOnOwnLines: true,
@@ -30,7 +30,7 @@ describe('SettingsPanel volume', () => {
 		await user.keyboard('{ArrowLeft}');
 
 		expect(onSettingsChange).toHaveBeenCalledTimes(1);
-		const updated = onSettingsChange.mock.calls[0][0] as TTSSettings;
+		const updated = onSettingsChange.mock.calls[0][0] as TtsSettings;
 		expect(updated.volume).toBeCloseTo(0.75);
 		expect({ ...updated, volume: settings.volume }).toEqual(settings);
 	});

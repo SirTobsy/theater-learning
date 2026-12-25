@@ -1,7 +1,6 @@
-import type { TtsAudioModel } from '../ttsAudioModel.ts';
+import type { TtsAudioModel } from '../TtsAudioModel.ts';
 import { KokoroTTS } from 'kokoro-js';
-import type {VoiceCode, VoiceCodeFor} from "#lib/services/tts/voices.ts";
-import type {TtsModelId} from "#lib/services/tts/models.ts";
+import type {VoiceCodeFor} from "../../voices/catalog.ts";
 
 export class KokoroAudioModel implements TtsAudioModel<'kokoro'>{
     private synthesizer!: KokoroTTS;

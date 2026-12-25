@@ -1,4 +1,4 @@
-import type {TtsModelId} from "#lib/services/tts/models.ts";
+import type {TtsModelId} from "../models/catalog.ts";
 
 export type VoiceGender = "female" | "male";
 

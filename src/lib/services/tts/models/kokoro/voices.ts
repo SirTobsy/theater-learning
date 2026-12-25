@@ -1,4 +1,4 @@
-import type {Voice} from "#lib/services/tts/Voice.ts";
+import type {Voice} from "../../voices/Voice.ts";
 
 // Source: https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
 export const KOKORO_VOICES = [

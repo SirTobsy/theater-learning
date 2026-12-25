@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/svelte';
-import type { Character, ScriptLine, TTSSettings } from '#lib/services/tts/TtsService.js';
+import type { Character, ScriptLine, TtsSettings } from '#lib/services/tts/types.ts';
 
 const { initialize } = vi.hoisted(() => ({ initialize: vi.fn() }));
 
-vi.mock('#lib/services/tts/TtsService.js', () => ({
+vi.mock('#lib/services/tts/TtsService.ts', () => ({
 	ttsService: {
 		initialize,
 		processScript: vi.fn(),
@@ -17,7 +17,7 @@ vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } })
 
 import ScriptDisplay from './ScriptDisplay.svelte';
 
-const settings: TTSSettings = {
+const settings: TtsSettings = {
 	model: 'kokoro',
 	readOwnLines: false,
 	beepOnOwnLines: true,
@@ -48,7 +48,7 @@ describe('ScriptDisplay model changes', () => {
 		const { rerender } = render(ScriptDisplay, { script, characters, settings });
 		await waitFor(() => expect(initialize).toHaveBeenCalledTimes(1));
 
-		const next: TTSSettings = { ...settings, model: 'speech-t5' };
+		const next: TtsSettings = { ...settings, model: 'speech-t5' };
 		await rerender({ script, characters, settings: next });
 
 		await waitFor(() => expect(initialize).toHaveBeenCalledTimes(2));

@@ -1,4 +1,4 @@
-import type {VoiceCodeFor} from "#lib/services/tts/voices.ts";
+import type {VoiceCodeFor} from "../../../voices/catalog.ts";
 
 export type CMUArcticVoiceCode = VoiceCodeFor<'speech-t5'>;
 

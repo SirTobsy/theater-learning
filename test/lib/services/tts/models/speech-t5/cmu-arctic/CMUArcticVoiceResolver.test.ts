@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import resolver, { type CMUArcticVoiceCode } from '#lib/services/tts/speech-t5/cmuArctic/CMUArcticVoiceResolver.ts';
-import { voicesFor } from '#lib/services/tts/voices.ts';
+import resolver, { type CMUArcticVoiceCode } from '#lib/services/tts/models/speech-t5/cmu-arctic/CMUArcticVoiceResolver.ts';
+import { voicesFor } from '#lib/services/tts/voices/catalog.ts';
 
 describe('CMUArcticVoiceResolver', () => {
 	it('resolves every speech-t5 voice to 512 finite values', async () => {

@@ -2,15 +2,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import CharacterConfig from './CharacterConfig.svelte';
-import type { Character, ScriptLine, TTSSettings } from '#lib/services/tts/TtsService.js';
-import { isVoiceCodeFor } from '#lib/services/tts/voices.js';
+import type { Character, ScriptLine, TtsSettings } from '#lib/services/tts/types.ts';
+import { isVoiceCodeFor } from '#lib/services/tts/voices/catalog.ts';
 
 // The real service starts a Web Worker, which jsdom doesn't provide
-vi.mock('#lib/services/tts/TtsService.js', () => ({
+vi.mock('#lib/services/tts/TtsService.ts', () => ({
 	ttsService: { initialize: vi.fn(), speak: vi.fn() }
 }));
 
-const settings: TTSSettings = {
+const settings: TtsSettings = {
 	model: 'kokoro',
 	readOwnLines: false,
 	beepOnOwnLines: true,

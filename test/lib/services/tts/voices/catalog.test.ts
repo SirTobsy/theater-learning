@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { VOICES } from '#lib/services/tts/voices.ts';
-import { isTtsModelId } from '#lib/services/tts/models.ts';
+import { VOICES } from '#lib/services/tts/voices/catalog.ts';
+import { isTtsModelId } from '#lib/services/tts/models/catalog.ts';
 
 describe('TTS voices', () => {
 	it('only references registered models', () => {

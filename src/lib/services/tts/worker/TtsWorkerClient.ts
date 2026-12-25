@@ -1,9 +1,9 @@
 import * as Comlink from 'comlink';
-import type { TtsWorkerApi } from './TtsWorker';
-import type {TtsModelId} from "#lib/services/tts/models.ts";
-import type {VoiceCode} from "#lib/services/tts/voices.ts";
+import type { TtsWorkerApi } from './TtsWorker.ts';
+import type {TtsModelId} from "../models/catalog.ts";
+import type {VoiceCode} from "../voices/catalog.ts";
 
-export class TtsWorkerMessenger {
+export class TtsWorkerClient {
     private readonly worker: Worker;
     private api: Comlink.Remote<TtsWorkerApi>;
 

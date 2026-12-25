@@ -4,14 +4,15 @@
 	import PlayIcon from '@lucide/svelte/icons/play';
 	import PauseIcon from '@lucide/svelte/icons/pause';
 	import SquareIcon from '@lucide/svelte/icons/square';
-	import { ttsService, type Character, type ScriptLine, type TTSSettings } from '#lib/services/tts/TtsService.js';
+	import { ttsService } from '#lib/services/tts/TtsService.ts';
+	import type { Character, ScriptLine, TtsSettings } from '#lib/services/tts/types.ts';
 	import { toast } from 'svelte-sonner';
 
 	let {
 		script,
 		characters,
 		settings
-	}: { script: ScriptLine[]; characters: Character[]; settings: TTSSettings } = $props();
+	}: { script: ScriptLine[]; characters: Character[]; settings: TtsSettings } = $props();
 
 	let isPlaying = $state(false);
 	let isPaused = $state(false);

@@ -1,4 +1,4 @@
-import type {Voice} from "#lib/services/tts/Voice.ts";
+import type {Voice} from "../../voices/Voice.ts";
 
 // Source: TODO
 
@@ -16,7 +16,7 @@ import type {Voice} from "#lib/services/tts/Voice.ts";
  */
 export const SPEECH_T5_VOICES = [
     {
-        name: "BDL-a0009",
+        name: "Ben",
         code: "cmu-arctic/cmu_us_bdl_arctic-wav-arctic_a0009",
         gender: "male",
         languageCode: "en-us",
@@ -25,7 +25,7 @@ export const SPEECH_T5_VOICES = [
         favorite: false
     },
     {
-        name: "SLT-a0508",
+        name: "Sophie",
         code: "cmu-arctic/cmu_us_slt_arctic-wav-arctic_a0508",
         gender: "female",
         languageCode: "en-us",
@@ -34,7 +34,7 @@ export const SPEECH_T5_VOICES = [
         favorite: false
     },
     {
-        name: "RMS-b0353",
+        name: "Ryan",
         code: "cmu-arctic/cmu_us_rms_arctic-wav-arctic_b0353",
         gender: "male",
         languageCode: "en-us",
@@ -43,7 +43,7 @@ export const SPEECH_T5_VOICES = [
         favorite: false
     },
     {
-        name: "CLB-a0144",
+        name: "Claire",
         code: "cmu-arctic/cmu_us_clb_arctic-wav-arctic_a0144",
         gender: "female",
         languageCode: "en-us",
@@ -52,7 +52,7 @@ export const SPEECH_T5_VOICES = [
         favorite: false
     },
     {
-        name: "KSP-b0087",
+        name: "Karan",
         code: "cmu-arctic/cmu_us_ksp_arctic-wav-arctic_b0087",
         gender: "male",
         languageCode: "en-in",

@@ -1,5 +1,5 @@
-import type {VoiceCodeFor} from "#lib/services/tts/voices.ts";
-import type {TtsModelId} from "#lib/services/tts/models.ts";
+import type {VoiceCodeFor} from "../voices/catalog.ts";
+import type {TtsModelId} from "./catalog.ts";
 
 export interface TtsAudioModel<M extends TtsModelId> {
     load(): Promise<void>;

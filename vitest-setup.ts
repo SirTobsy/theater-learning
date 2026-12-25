@@ -3,7 +3,7 @@ import { cleanup } from '@testing-library/svelte';
 import { afterEach } from 'vitest';
 
 // jsdom doesn't implement Worker or the Web Audio API. TtsService.ts eagerly
-// constructs a TtsWorkerMessenger + AudioPlayer at module load time, so these
+// constructs a TtsWorkerClient + AudioPlayer at module load time, so these
 // stubs just need to exist to avoid crashing on import in tests.
 if (typeof globalThis.Worker === 'undefined') {
 	class WorkerStub {

@@ -4,13 +4,13 @@
 	import SettingsPanel from '#lib/components/SettingsPanel.svelte';
 	import CharacterConfig from '#lib/components/CharacterConfig.svelte';
 	import { sampleScript, sampleCharacters } from '#lib/data/sampleScript.js';
-	import type { Character, ScriptLine, TTSSettings } from '#lib/services/tts/TtsService.js';
-    import {DEFAULT_TTS_MODEL_ID} from "#lib/services/tts/models.ts";
+	import type { Character, ScriptLine, TtsSettings } from '#lib/services/tts/types.ts';
+    import {DEFAULT_TTS_MODEL_ID} from "#lib/services/tts/models/catalog.ts";
 
 	let currentView = $state<ViewType>('script');
 	let script = $state<ScriptLine[]>(sampleScript);
 	let characters = $state<Character[]>(sampleCharacters);
-	let settings = $state<TTSSettings>({
+	let settings = $state<TtsSettings>({
         model: DEFAULT_TTS_MODEL_ID,
 		readOwnLines: false,
 		beepOnOwnLines: true,

@@ -10,11 +10,12 @@
 	import PlayIcon from '@lucide/svelte/icons/play';
 	import MarsIcon from '@lucide/svelte/icons/mars';
 	import VenusIcon from '@lucide/svelte/icons/venus';
-    import { isVoiceCodeFor, voicesFor } from '#lib/services/tts/voices.js';
-	import { ttsService, type Character, type ScriptLine, type TTSSettings } from '#lib/services/tts/TtsService.js';
+    import { isVoiceCodeFor, voicesFor } from '#lib/services/tts/voices/catalog.ts';
+	import { ttsService } from '#lib/services/tts/TtsService.ts';
+	import type { Character, ScriptLine, TtsSettings } from '#lib/services/tts/types.ts';
 	import { toast } from 'svelte-sonner';
-	import { TTS_MODELS, isTtsModelId } from '#lib/services/tts/models.js';
-	import { createNarrator, NARRATOR_ID } from '#lib/services/tts/narrator.js';
+	import { TTS_MODELS, isTtsModelId } from '#lib/services/tts/models/catalog.ts';
+	import { createNarrator, NARRATOR_ID } from '#lib/services/tts/narrator.ts';
 
 	let {
 		characters,
@@ -25,9 +26,9 @@
 	}: {
 		characters: Character[];
 		script: ScriptLine[];
-		settings: TTSSettings;
+		settings: TtsSettings;
 		onCharactersChange: (characters: Character[]) => void;
-		onSettingsChange: (settings: TTSSettings) => void;
+		onSettingsChange: (settings: TtsSettings) => void;
 	} = $props();
 
 	const modelItems = TTS_MODELS.map((model) => ({ value: model.id, label: model.name }));
@@ -38,7 +39,7 @@
 
 	let previewingCharacter = $state<string | null>(null);
 
-	function sortedVoicesFor(model: TTSSettings['model']) {
+	function sortedVoicesFor(model: TtsSettings['model']) {
 		return voicesFor(model).sort((a, b) => Number(b.favorite) - Number(a.favorite));
 	}
 
@@ -97,7 +98,7 @@
 	}
 
 	// The narrator has its own default; everyone else cycles through the voices
-	function assignedVoiceCode(model: TTSSettings['model'], characterId: string, index: number) {
+	function assignedVoiceCode(model: TtsSettings['model'], characterId: string, index: number) {
 		if (characterId === NARRATOR_ID) return createNarrator(model).voiceCode;
 		const voices = sortedVoicesFor(model);
 		return voices[index % voices.length].code;

@@ -3,14 +3,14 @@
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Slider } from '#lib/components/ui/slider/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
-    import type {TTSSettings} from '#lib/services/tts/TtsService.js';
+    import type { TtsSettings } from '#lib/services/tts/types.ts';
 
 	let {
 		settings,
 		onSettingsChange
-	}: { settings: TTSSettings; onSettingsChange: (settings: TTSSettings) => void } = $props();
+	}: { settings: TtsSettings; onSettingsChange: (settings: TtsSettings) => void } = $props();
 
-	function updateSetting<K extends keyof TTSSettings>(key: K, value: TTSSettings[K]) {
+	function updateSetting<K extends keyof TtsSettings>(key: K, value: TtsSettings[K]) {
 		onSettingsChange({
 			...settings,
 			[key]: value

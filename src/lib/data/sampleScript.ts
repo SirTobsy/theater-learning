@@ -1,4 +1,4 @@
-import type { ScriptLine } from '#lib/services/tts/TtsService.js';
+import type { ScriptLine } from '#lib/services/tts/types.ts';
 
 export const sampleScript: ScriptLine[] = [
     {

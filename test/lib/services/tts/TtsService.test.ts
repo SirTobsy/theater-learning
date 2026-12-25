@@ -1,13 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
-import { TtsService, type Character, type ScriptLine, type TTSSettings } from '#lib/services/tts/TtsService.ts';
-import type { TtsWorkerMessenger } from '#lib/services/tts/TtsWorkerMessenger.ts';
+import { TtsService } from '#lib/services/tts/TtsService.ts';
+import type { Character, ScriptLine, TtsSettings } from '#lib/services/tts/types.ts';
+import type { TtsWorkerClient } from '#lib/services/tts/worker/TtsWorkerClient.ts';
 import type { AudioPlayer } from '#lib/services/tts/AudioPlayer.ts';
 
-function createMessenger(): TtsWorkerMessenger {
+function createWorkerClient(): TtsWorkerClient {
 	return {
 		load: vi.fn().mockResolvedValue(true),
 		generate: vi.fn().mockResolvedValue({ audio: new Float32Array(), sampling_rate: 16000 })
-	} as unknown as TtsWorkerMessenger;
+	} as unknown as TtsWorkerClient;
 }
 
 function createAudioPlayer(): AudioPlayer {
@@ -20,7 +21,7 @@ function createAudioPlayer(): AudioPlayer {
 	} as unknown as AudioPlayer;
 }
 
-const settings: TTSSettings = {
+const settings: TtsSettings = {
 	model: 'kokoro',
 	readOwnLines: false,
 	beepOnOwnLines: true,
@@ -42,9 +43,9 @@ const script: ScriptLine[] = [
 
 describe('TtsService.processScript', () => {
 	it('reads every dialogue line and beeps (but does not read) the user character line', async () => {
-		const messenger = createMessenger();
+		const workerClient = createWorkerClient();
 		const audioPlayer = createAudioPlayer();
-		const service = new TtsService(messenger, audioPlayer);
+		const service = new TtsService(workerClient, audioPlayer);
 
 		const started: string[] = [];
 		const completed: string[] = [];
@@ -61,10 +62,10 @@ describe('TtsService.processScript', () => {
 		expect(completed).toEqual(['l2', 'l3']);
 
 		// non-user line: read via TTS
-		expect(messenger.generate).toHaveBeenCalledWith('Hello.', 'voice-1');
+		expect(workerClient.generate).toHaveBeenCalledWith('Hello.', 'voice-1');
 		// user line: beeped, not read (readOwnLines is false)
 		expect(audioPlayer.beep).toHaveBeenCalledTimes(1);
-		expect(messenger.generate).not.toHaveBeenCalledWith('Hi there.', 'voice-2');
+		expect(workerClient.generate).not.toHaveBeenCalledWith('Hi there.', 'voice-2');
 	});
 });
 
@@ -79,84 +80,84 @@ describe('TtsService.processScript narration', () => {
 		isUserCharacter: false
 	};
 
-	async function play(cast: Character[], overrides: Partial<TTSSettings> = {}) {
-		const messenger = createMessenger();
+	async function play(cast: Character[], overrides: Partial<TtsSettings> = {}) {
+		const workerClient = createWorkerClient();
 		const audioPlayer = createAudioPlayer();
 		const onLineStart = vi.fn();
-		const service = new TtsService(messenger, audioPlayer);
+		const service = new TtsService(workerClient, audioPlayer);
 
 		await service.processScript(lines, cast, { ...settings, ...overrides }, onLineStart);
 
-		return { messenger, audioPlayer, onLineStart };
+		return { workerClient, audioPlayer, onLineStart };
 	}
 
 	it('reads stage directions with the narrator voice', async () => {
-		const { messenger, onLineStart } = await play([narrator]);
+		const { workerClient, onLineStart } = await play([narrator]);
 
-		expect(messenger.generate).toHaveBeenCalledWith('He sits.', 'am_adam');
+		expect(workerClient.generate).toHaveBeenCalledWith('He sits.', 'am_adam');
 		expect(onLineStart).toHaveBeenCalledWith('d1');
 	});
 
 	it('uses the default narrator voice when no narrator is configured yet', async () => {
-		const { messenger } = await play([]);
+		const { workerClient } = await play([]);
 
-		expect(messenger.generate).toHaveBeenCalledWith('He sits.', 'am_michael');
+		expect(workerClient.generate).toHaveBeenCalledWith('He sits.', 'am_michael');
 	});
 
 	it('skips stage directions when narrator lines are disabled', async () => {
-		const { messenger, onLineStart } = await play([narrator], { readNarratorLines: false });
+		const { workerClient, onLineStart } = await play([narrator], { readNarratorLines: false });
 
-		expect(messenger.generate).not.toHaveBeenCalled();
+		expect(workerClient.generate).not.toHaveBeenCalled();
 		expect(onLineStart).not.toHaveBeenCalled();
 	});
 
 	it('never treats the narrator as the user role', async () => {
-		const { messenger, audioPlayer } = await play([{ ...narrator, isUserCharacter: true }]);
+		const { workerClient, audioPlayer } = await play([{ ...narrator, isUserCharacter: true }]);
 
 		expect(audioPlayer.beep).not.toHaveBeenCalled();
-		expect(messenger.generate).toHaveBeenCalledWith('He sits.', 'am_adam');
+		expect(workerClient.generate).toHaveBeenCalledWith('He sits.', 'am_adam');
 	});
 });
 
 describe('TtsService.initialize', () => {
 	it('loads the model selected in the settings', async () => {
-		const messenger = createMessenger();
-		const service = new TtsService(messenger, createAudioPlayer());
+		const workerClient = createWorkerClient();
+		const service = new TtsService(workerClient, createAudioPlayer());
 
 		await service.initialize({ ...settings, model: 'speech-t5' });
 
-		expect(messenger.load).toHaveBeenCalledTimes(1);
-		expect(messenger.load).toHaveBeenCalledWith('speech-t5');
+		expect(workerClient.load).toHaveBeenCalledTimes(1);
+		expect(workerClient.load).toHaveBeenCalledWith('speech-t5');
 	});
 
 	it('does not reload when the model is unchanged', async () => {
-		const messenger = createMessenger();
-		const service = new TtsService(messenger, createAudioPlayer());
+		const workerClient = createWorkerClient();
+		const service = new TtsService(workerClient, createAudioPlayer());
 
 		await service.initialize(settings);
 		await service.initialize({ ...settings, volume: 0.3 });
 
-		expect(messenger.load).toHaveBeenCalledTimes(1);
+		expect(workerClient.load).toHaveBeenCalledTimes(1);
 	});
 
 	it('reloads when the model changes', async () => {
-		const messenger = createMessenger();
-		const service = new TtsService(messenger, createAudioPlayer());
+		const workerClient = createWorkerClient();
+		const service = new TtsService(workerClient, createAudioPlayer());
 
 		await service.initialize({ ...settings, model: 'kokoro' });
 		await service.initialize({ ...settings, model: 'speech-t5' });
 
-		expect(messenger.load).toHaveBeenCalledTimes(2);
-		expect(messenger.load).toHaveBeenNthCalledWith(1, 'kokoro');
-		expect(messenger.load).toHaveBeenNthCalledWith(2, 'speech-t5');
+		expect(workerClient.load).toHaveBeenCalledTimes(2);
+		expect(workerClient.load).toHaveBeenNthCalledWith(1, 'kokoro');
+		expect(workerClient.load).toHaveBeenNthCalledWith(2, 'speech-t5');
 	});
 
 	it('throws and retries on the next call when loading fails', async () => {
-		const messenger = createMessenger();
+		const workerClient = createWorkerClient();
 		const cause = new Error('boom');
-		vi.mocked(messenger.load).mockRejectedValueOnce(cause);
+		vi.mocked(workerClient.load).mockRejectedValueOnce(cause);
 		vi.spyOn(console, 'error').mockImplementation(() => {});
-		const service = new TtsService(messenger, createAudioPlayer());
+		const service = new TtsService(workerClient, createAudioPlayer());
 
 		await expect(service.initialize(settings)).rejects.toMatchObject({
 			message: 'TTS initialization failed',
@@ -164,18 +165,18 @@ describe('TtsService.initialize', () => {
 		});
 
 		await service.initialize(settings);
-		expect(messenger.load).toHaveBeenCalledTimes(2);
+		expect(workerClient.load).toHaveBeenCalledTimes(2);
 	});
 
 	it('retries loading when the worker reports the model as not loaded', async () => {
-		const messenger = createMessenger();
-		vi.mocked(messenger.load).mockResolvedValueOnce(false);
-		const service = new TtsService(messenger, createAudioPlayer());
+		const workerClient = createWorkerClient();
+		vi.mocked(workerClient.load).mockResolvedValueOnce(false);
+		const service = new TtsService(workerClient, createAudioPlayer());
 
 		await service.initialize(settings);
 		await service.initialize(settings);
 
-		expect(messenger.load).toHaveBeenCalledTimes(2);
+		expect(workerClient.load).toHaveBeenCalledTimes(2);
 	});
 });
 
@@ -184,7 +185,7 @@ describe('TtsService volume', () => {
 
 	it('applies the volume setting to the audio player before playing a line', async () => {
 		const audioPlayer = createAudioPlayer();
-		const service = new TtsService(createMessenger(), audioPlayer);
+		const service = new TtsService(createWorkerClient(), audioPlayer);
 
 		await service.processScript(lines, characters, { ...settings, volume: 0.4 }, vi.fn(), vi.fn());
 
@@ -196,7 +197,7 @@ describe('TtsService volume', () => {
 
 	it('picks up a changed volume on the next run', async () => {
 		const audioPlayer = createAudioPlayer();
-		const service = new TtsService(createMessenger(), audioPlayer);
+		const service = new TtsService(createWorkerClient(), audioPlayer);
 
 		await service.processScript(lines, characters, { ...settings, volume: 0.2 }, vi.fn(), vi.fn());
 		await service.processScript(lines, characters, { ...settings, volume: 0.9 }, vi.fn(), vi.fn());

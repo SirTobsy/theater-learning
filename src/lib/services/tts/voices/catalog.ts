@@ -1,7 +1,7 @@
-import type {Voice} from "#lib/services/tts/Voice.ts";
-import type {TtsModelId} from "#lib/services/tts/models.ts";
-import {KOKORO_VOICES} from "#lib/services/tts/kokoro/voices.ts";
-import {SPEECH_T5_VOICES} from "#lib/services/tts/speech-t5/voices.ts";
+import type {Voice} from "./Voice.ts";
+import type {TtsModelId} from "../models/catalog.ts";
+import {KOKORO_VOICES} from "../models/kokoro/voices.ts";
+import {SPEECH_T5_VOICES} from "../models/speech-t5/voices.ts";
 
 // The voices of each model live in that model's folder; this is the joined list
 export const VOICES = [
